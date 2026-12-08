@@ -1,0 +1,16 @@
+name: bullshot-gemapi-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: GET gemapi quests
+        run: |
+          echo "--- direct ---"
+          curl -s -o /tmp/q.json -w "quests: %{http_code} %{time_total}s\n" --max-time 20 https://gemapi.bullshot.io/api/quests || true
+          head -c 300 /tmp/q.json; echo
+          echo "--- direct root ---"
+          curl -s -o /dev/null -w "root: %{http_code} %{time_total}s\n" --max-time 20 https://gemapi.bullshot.io/ || true
+          echo "--- egress IP runner ---"
+          curl -s --max-time 10 https://ifconfig.me || true; echo
